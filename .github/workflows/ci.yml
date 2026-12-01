@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift:
+    name: swift test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swift test
+
+  web:
+    name: web (better-auth ${{ matrix.better-auth.label }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        better-auth:
+          - { label: '1.7.14', range: '1.7.14' }
+          - { label: 'newest 1.7.x', range: '>=1.7.14 <1.8' }
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: coat_check_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: packages/web
+    env:
+      COAT_CHECK_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/coat_check_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: packages/web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: packages/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Pin better-auth to ${{ matrix.better-auth.label }}
+        run: pnpm add -D "better-auth@${{ matrix.better-auth.range }}"
+      - run: pnpm list better-auth drizzle-orm
+      - run: pnpm typecheck
+      # Every database test runs twice in this one command: once on drizzle-orm/postgres-js, once on drizzle-orm/node-postgres.
+      - run: pnpm test
+      - run: pnpm build

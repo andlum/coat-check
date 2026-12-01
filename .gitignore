@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+.swiftpm/
+*.xcodeproj
+xcuserdata/
+DerivedData/
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
