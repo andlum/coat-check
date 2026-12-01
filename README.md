@@ -198,8 +198,8 @@ import CoatCheck
     DeleteAccountSheet(
         copy: .standard(appName: "Example", mentionsSubscription: false),
         style: style,
-        keepStyle: .bordered,
-        destroyStyle: .borderedProminent,
+        keepStyle: SecondaryButton(),   // your app's own ButtonStyle types
+        destroyStyle: DangerButton(),
         online: network.isOnline,
         delete: {
             await runAccountDelete(
