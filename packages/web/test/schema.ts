@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 import { boolean, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
 
-import type { AccountTables, Db } from '../src/index.js'
+import type { AccountTables, Audit, Db } from '../src/index.js'
 
 const at = (name: string) => timestamp(name, { withTimezone: true })
 
@@ -145,4 +145,13 @@ export async function addUser(
 
 export async function addSession(db: Db, userId: string, token: string): Promise<void> {
   await db.insert(sessions).values({ id: token, userId, token, expiresAt: new Date('2999-01-01T00:00:00Z') })
+}
+
+/** An `audit` hook that writes to `audit_log` in the caller's transaction. */
+export const audit: Audit = async (tx, event) => {
+  await tx.insert(auditLog).values({
+    action: event.action,
+    userId: event.userId,
+    actorId: 'actorId' in event ? event.actorId : null,
+  })
 }
