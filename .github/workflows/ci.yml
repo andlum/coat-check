@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: swift --version
       - run: swift test
+      - name: The privacy manifest template is a valid property list
+        run: plutil -lint Templates/PrivacyInfo.xcprivacy
 
   web:
     name: web (better-auth ${{ matrix.better-auth.label }})
