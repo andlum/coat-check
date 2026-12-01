@@ -35,3 +35,12 @@ export type AuditEvent =
 
 /** Writes one audit row inside the same transaction as the change it records. */
 export type Audit = (tx: Tx, event: AuditEvent) => Promise<void>
+
+/**
+ * What erasing a person means for one table: `erase` deletes their rows, `keep` leaves them (say why:
+ * tax records, an audit trail), `scrub` keeps the row and removes the person from it.
+ */
+export type TableRule = { action: 'erase' | 'keep' | 'scrub'; reason: string }
+
+/** One rule per table, keyed by the table's name in the database. */
+export type TableRules = Record<string, TableRule>

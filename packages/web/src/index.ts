@@ -1,4 +1,4 @@
-export type { AccountTables, AccountUser, Audit, AuditEvent, Db, Send, Tx } from './types.js'
+export type { AccountTables, AccountUser, Audit, AuditEvent, Db, Send, TableRule, TableRules, Tx } from './types.js'
 export { ACCOUNT_DELETED_CODE, deletedAtUserField, refuseDeletedAccount } from './guard.js'
 export { ERASE_AFTER_DAYS } from './window.js'
 export { restoreAccount, softDeleteAccount } from './softDelete.js'
